@@ -1,0 +1,43 @@
+duong_dan:
+  raw: "data/raw"
+  interim: "data/interim"
+  processed: "data/processed"
+  ket_qua: "ket_qua"
+  danh_sach_tram: "data/raw/danh_sach_tram.csv"
+
+api_openaq:
+  url_goc: "https://api.openaq.org/v3"
+  bien_moi_truong_key: "OPENAQ_API_KEY"
+  ma_quoc_gia: "VN"
+  ma_thong_so_pm25: 2
+  so_dong_moi_trang: 1000
+  nghi_giua_trang_giay: 1.1
+  cho_khi_429_giay: 60
+  timeout_giay: 30
+  cac_nam: [2022, 2023]
+  cam_bien:
+    hanoi: 21632
+    tphcm: 21631
+
+api_open_meteo:
+  url: "https://archive-api.open-meteo.com/v1/archive"
+  tu_ngay: "2022-01-01"
+  den_ngay: "2023-12-31"
+  bien_theo_gio: "wind_speed_10m,precipitation"
+  mui_gio: "Asia/Ho_Chi_Minh"
+  timeout_giay: 30
+  toa_do:
+    Ha Noi: [21.0285, 105.8542]
+    TP.HCM: [10.8231, 106.6297]
+
+lam_sach:
+  nguong_pm25_an_toan: 35.0
+  nguong_gio_lang: 6.0
+  nguong_gio_manh: 15.0
+  chuan_hoa_thanh_pho:
+    "Hanoi": "Ha Noi"
+    "US Diplomatic Post: Hanoi": "Ha Noi"
+    "Ho Chi Minh City": "TP.HCM"
+    "US Diplomatic Post: Ho Chi Minh City": "TP.HCM"
+
+seed: 42
