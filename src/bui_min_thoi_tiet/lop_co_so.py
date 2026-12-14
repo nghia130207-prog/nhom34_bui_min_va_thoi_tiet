@@ -11,6 +11,10 @@ class LoiNapDuLieuError(LoiDuAnError):
     """Ngoai le xay ra khi doc tep hoac goi API nap du lieu."""
 
 
+class ThieuCotError(LoiDuAnError):
+    """Ngoai le xay ra khi bang du lieu thieu cot bat buoc."""
+
+
 class TrinhNapDuLieu(ABC):
     """Lop truu tuong dinh nghia khuon chung cho cac trinh nap du lieu."""
 
