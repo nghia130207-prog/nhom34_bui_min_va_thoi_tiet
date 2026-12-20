@@ -1,4 +1,5 @@
-data/
+data/*
+!data/raw/  
 .venv/
 __pycache__/
 ket_qua/
