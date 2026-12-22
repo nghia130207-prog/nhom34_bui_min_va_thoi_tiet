@@ -1,3 +1,7 @@
+nhom: "34"
+thanh_vien: ["25280069", "25280057", "25280079"]
+cau_hoi: "Tại Hà Nội và TP.HCM giai đoạn 2022-2023, tỷ lệ số giờ nồng độ PM2.5 vượt ngưỡng an toàn (35 µg/m³) vào những giờ lặng gió không mưa cao gấp bao nhiêu lần những giờ có gió mạnh hoặc có mưa, và mức chênh lệch này thay đổi ra sao giữa mùa khô và mùa mưa?"
+
 duong_dan:
   raw: "data/raw"
   interim: "data/interim"
