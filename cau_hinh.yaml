@@ -38,6 +38,8 @@ lam_sach:
   nguong_pm25_an_toan: 35.0
   nguong_gio_lang: 6.0
   nguong_gio_manh: 15.0
+  ma_loi_pm25: [985.0]
+  thang_mua_mua: [5, 6, 7, 8, 9, 10]
   chuan_hoa_thanh_pho:
     "Hanoi": "Ha Noi"
     "US Diplomatic Post: Hanoi": "Ha Noi"
