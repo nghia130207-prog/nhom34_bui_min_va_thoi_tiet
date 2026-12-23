@@ -1,0 +1,33 @@
+thoi_diem,thanh_pho,cam_bien_id,pm25,toc_do_gio_kmh,luong_mua_mm,muc_gio,co_mua,vuot_nguong,mua_trong_nam
+2022-01-01 00:00:00,Ha Noi,21632,55.0,3.0,0.0,Lang gio,False,True,Mua kho
+2022-01-01 01:00:00,Ha Noi,21632,55.0,3.0,0.0,Lang gio,False,True,Mua kho
+2022-01-01 02:00:00,Ha Noi,21632,55.0,3.0,0.0,Lang gio,False,True,Mua kho
+2022-01-01 03:00:00,Ha Noi,21632,20.0,3.0,0.0,Lang gio,False,False,Mua kho
+2022-01-01 04:00:00,Ha Noi,21632,55.0,20.0,0.0,Gio manh,False,True,Mua kho
+2022-01-01 05:00:00,Ha Noi,21632,20.0,3.0,2.5,Lang gio,True,False,Mua kho
+2022-01-01 06:00:00,Ha Noi,21632,55.0,10.0,0.0,Gio vua,False,True,Mua kho
+2022-07-01 00:00:00,Ha Noi,21632,55.0,3.0,0.0,Lang gio,False,True,Mua mua
+2022-07-01 01:00:00,Ha Noi,21632,55.0,3.0,0.0,Lang gio,False,True,Mua mua
+2022-07-01 02:00:00,Ha Noi,21632,20.0,3.0,0.0,Lang gio,False,False,Mua mua
+2022-07-01 03:00:00,Ha Noi,21632,20.0,3.0,0.0,Lang gio,False,False,Mua mua
+2022-07-01 04:00:00,Ha Noi,21632,55.0,20.0,0.0,Gio manh,False,True,Mua mua
+2022-07-01 05:00:00,Ha Noi,21632,20.0,20.0,0.0,Gio manh,False,False,Mua mua
+2022-07-01 06:00:00,Ha Noi,21632,20.0,10.0,2.5,Gio vua,True,False,Mua mua
+2022-07-01 07:00:00,Ha Noi,21632,20.0,3.0,2.5,Lang gio,True,False,Mua mua
+2022-07-01 08:00:00,Ha Noi,21632,20.0,10.0,0.0,Gio vua,False,False,Mua mua
+2022-01-01 00:00:00,TP.HCM,21631,55.0,3.0,0.0,Lang gio,False,True,Mua kho
+2022-01-01 01:00:00,TP.HCM,21631,20.0,3.0,0.0,Lang gio,False,False,Mua kho
+2022-01-01 02:00:00,TP.HCM,21631,55.0,20.0,0.0,Gio manh,False,True,Mua kho
+2022-01-01 03:00:00,TP.HCM,21631,20.0,20.0,0.0,Gio manh,False,False,Mua kho
+2022-01-01 04:00:00,TP.HCM,21631,20.0,10.0,2.5,Gio vua,True,False,Mua kho
+2022-01-01 05:00:00,TP.HCM,21631,20.0,3.0,2.5,Lang gio,True,False,Mua kho
+2022-01-01 06:00:00,TP.HCM,21631,20.0,10.0,0.0,Gio vua,False,False,Mua kho
+2022-07-01 00:00:00,TP.HCM,21631,55.0,3.0,0.0,Lang gio,False,True,Mua mua
+2022-07-01 01:00:00,TP.HCM,21631,20.0,3.0,0.0,Lang gio,False,False,Mua mua
+2022-07-01 02:00:00,TP.HCM,21631,20.0,3.0,0.0,Lang gio,False,False,Mua mua
+2022-07-01 03:00:00,TP.HCM,21631,20.0,3.0,0.0,Lang gio,False,False,Mua mua
+2022-07-01 04:00:00,TP.HCM,21631,55.0,20.0,0.0,Gio manh,False,True,Mua mua
+2022-07-01 05:00:00,TP.HCM,21631,20.0,20.0,0.0,Gio manh,False,False,Mua mua
+2022-07-01 06:00:00,TP.HCM,21631,20.0,10.0,2.5,Gio vua,True,False,Mua mua
+2022-07-01 07:00:00,TP.HCM,21631,20.0,3.0,2.5,Lang gio,True,False,Mua mua
+2022-07-01 08:00:00,TP.HCM,21631,20.0,10.0,0.0,Gio vua,False,False,Mua mua
