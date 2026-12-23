@@ -48,6 +48,20 @@ class TrinhNapOpenAQ(TrinhNapDuLieu):
         cam_bien_id: int | None = None,
         cho_phep_tai_api: bool = False,
     ) -> None:
+        """Khoi tao trinh nap du lieu PM2.5 tu OpenAQ v3.
+
+        Tham so:
+            duong_dan: duong dan tep cache JSON hoac CSV danh sach tram.
+            cau_hinh_api: tu dien tham so API OpenAQ tu cau_hinh.yaml.
+            cam_bien_id: ma cam bien PM2.5 can gan vao DataFrame (neu co).
+            cho_phep_tai_api: bat True neu duoc phep goi API khi thieu cache.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            Khong co.
+        """
         super().__init__(duong_dan)
         self.cau_hinh_api = cau_hinh_api or {}
         self.cam_bien_id = cam_bien_id
@@ -216,6 +230,20 @@ class TrinhNapThoiTiet(TrinhNapDuLieu):
         cau_hinh_api: dict[str, Any] | None = None,
         cho_phep_tai_api: bool = False,
     ) -> None:
+        """Khoi tao trinh nap du lieu thoi tiet tu Open-Meteo.
+
+        Tham so:
+            duong_dan: duong dan tep cache JSON thoi tiet.
+            thanh_pho: ten thanh pho can gan vao cot thanh_pho (neu co).
+            cau_hinh_api: tu dien tham so API Open-Meteo tu cau_hinh.yaml.
+            cho_phep_tai_api: bat True neu duoc phep goi API khi thieu cache.
+
+        Tra ve:
+            Khong co.
+
+        Ngoai le:
+            Khong co.
+        """
         super().__init__(duong_dan)
         self.thanh_pho = thanh_pho
         self.cau_hinh_api = cau_hinh_api or {}
