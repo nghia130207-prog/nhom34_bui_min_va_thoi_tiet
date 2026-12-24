@@ -68,4 +68,4 @@ Tài liệu mô tả cấu trúc bảng dữ liệu sạch đầu ra của hàm 
 
 3. **Mất dữ liệu TP.HCM nửa cuối năm 2023:** Sau bước làm sạch, TP.HCM chỉ còn dữ liệu hợp lệ đến `2023-07-16 16:00:00` (2.708 giờ trong năm 2023 so với 6.445 giờ của Hà Nội), nên cần cẩn trọng khi so sánh tỷ lệ theo năm giữa hai thành phố.
 
-4. **Giấy phép trạm `21631` (TP.HCM):** OpenAQ API để trống trường `licenses` cho location `7440` (`Ho Chi Minh City`). Không sửa tay file gốc `data/raw/danh_sach_tram.csv`; thông tin giấy phép sẽ được TV1 đối chiếu thêm từ OpenAQ để ghi chú trong `README.md`.
+4. **Giấy phép trạm `21631` (TP.HCM):** Cả OpenAQ API và trang [OpenAQ Explorer #7440](https://explore.openaq.org/locations/7440) (`US Diplomatic Post: Ho Chi Minh City`) đều **không gắn nhãn `License` riêng** (`Owner: Unknown Governmental Organization`, `Provider: Ho Chi Minh City`, `Instrument: Government Monitor`, `Reporting since 09/11/2016`). Không sửa tay file gốc `data/raw/danh_sach_tram.csv`; nhóm sử dụng công khai theo điều khoản nền tảng OpenAQ cho mục đích học tập (đã cập nhật đồng bộ trong `README.md`).
