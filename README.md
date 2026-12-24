@@ -74,11 +74,11 @@ nhom34_bui_min_va_thoi_tiet/
 |-- data/
 |   |-- raw/                  # Du lieu goc (7 tep, chi doc)
 |   |-- external/
-|   |-- interim/
-|   `-- processed/
+|   |-- interim/              # Du lieu trung gian sinh tu ma
+|   `-- processed/            # du_lieu_sach.csv sinh tu ma
 |-- src/
 |   `-- bui_min_thoi_tiet/
-|       |-- __init__.py       # Xuat cac ham cong khai (se du 6 ham khi xong TV3)
+|       |-- __init__.py       # Da xuat 3/6 ham cong khai (cho TV3 xong se du 6)
 |       |-- cau_hinh.py       # Doc va kiem tra cau_hinh.yaml
 |       |-- lop_co_so.py      # Lop truu tuong va ngoai le dung chung
 |       |-- nap.py            # Cac lop nap CSV, OpenAQ, Open-Meteo
@@ -147,9 +147,8 @@ Số liệu chi tiết đối chiếu với `tai_lieu/tu_dien_du_lieu.md` (từ 
 
 *(Đang chờ TV3 hoàn thiện `tong_hop`, `tra_loi_cau_hoi` trong `phan_tich.py` và `ve_bieu_do` trong `bieu_do.py`, sau đó TV1 tích hợp vào `chay.py` để điền số liệu thật trùng khớp 100% với `ket_qua/tom_tat.json`.)*
 
-- **Số dòng dữ liệu thô đã nạp (3 nguồn):** `64.203` dòng (63 dòng trạm + 29.100 dòng PM2.5 + 35.040 dòng thời tiết).
-- **Số dòng sau ghép (`ghep_nguon`):** `29.100` dòng × `38` cột.
-- **Số dòng sạch (`lam_sach`):** `21.553` dòng × `10` cột (`Ha Noi`: 12.965; `TP.HCM`: 8.588).
+- **Số dòng dữ liệu thô đưa vào làm sạch (`so_dong_tho`, sau khi ghép 3 nguồn):** `29.100` dòng × `38` cột *(tổng 3 nguồn rời: 63 dòng trạm + 29.100 dòng PM2.5 + 35.040 dòng thời tiết = 64.203 dòng)*.
+- **Số dòng sạch (`so_dong_sach`, `data/processed/du_lieu_sach.csv`):** `21.553` dòng × `10` cột (`Ha Noi`: 12.965; `TP.HCM`: 8.588).
 - **Thống kê làm sạch (`thong_ke_lam_sach`):** `gia_tri_thieu = 7.547`, `ban_ghi_trung = 0`, `kieu_sai = 0`, `danh_muc_chuan_hoa = 29.100`.
 - **Chỉ số trả lời câu hỏi phân tích:** *(chờ `ket_qua/tom_tat.json`)*
 
