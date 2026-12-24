@@ -146,7 +146,11 @@ class BoXuLyDuLieu(ABC):
             return pd.Series(dtype="datetime64[ns]", index=chuoi_gio.index)
 
         if isinstance(chuoi_gio.dtype, pd.DatetimeTZDtype):
-            return chuoi_gio.dt.tz_convert("Asia/Ho_Chi_Minh").dt.tz_localize(None)
+            return (
+                chuoi_gio.dt.tz_convert("Asia/Ho_Chi_Minh")
+                .dt.tz_localize(None)
+                .astype("datetime64[ns]")
+            )
 
         if pd.api.types.is_datetime64_any_dtype(chuoi_gio):
             return chuoi_gio.astype("datetime64[ns]")
@@ -159,9 +163,13 @@ class BoXuLyDuLieu(ABC):
         )
         if co_mui_gio:
             da_doi = pd.to_datetime(chuoi_gio, errors="coerce", utc=True)
-            return da_doi.dt.tz_convert("Asia/Ho_Chi_Minh").dt.tz_localize(None)
+            return (
+                da_doi.dt.tz_convert("Asia/Ho_Chi_Minh")
+                .dt.tz_localize(None)
+                .astype("datetime64[ns]")
+            )
 
-        return pd.to_datetime(chuoi_gio, errors="coerce")
+        return pd.to_datetime(chuoi_gio, errors="coerce").astype("datetime64[ns]")
 
     @abstractmethod
     def thuc_hien(self, *args: Any, **kwargs: Any) -> Any:

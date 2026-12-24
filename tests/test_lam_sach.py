@@ -4,11 +4,16 @@ Chi doc du lieu mau nho trong tests/du_lieu_mau/ va DataFrame tao tai cho,
 khong goi mang va khong doc thu muc data/.
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+
+_THU_MUC_SRC = Path(__file__).resolve().parent.parent / "src"
+if str(_THU_MUC_SRC) not in sys.path:
+    sys.path.insert(0, str(_THU_MUC_SRC))
 
 from bui_min_thoi_tiet.lam_sach import (
     COT_DAU_RA,
