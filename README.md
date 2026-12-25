@@ -78,14 +78,15 @@ nhom34_bui_min_va_thoi_tiet/
 |   `-- processed/            # du_lieu_sach.csv sinh tu ma
 |-- src/
 |   `-- bui_min_thoi_tiet/
-|       |-- __init__.py       # Da xuat 3/6 ham cong khai (cho TV3 xong se du 6)
+|       |-- __init__.py       # Xuat du 6 ham cong khai theo muc 5.2
 |       |-- cau_hinh.py       # Doc va kiem tra cau_hinh.yaml
 |       |-- lop_co_so.py      # Lop truu tuong va ngoai le dung chung
 |       |-- nap.py            # Cac lop nap CSV, OpenAQ, Open-Meteo
 |       |-- lam_sach.py       # Ghep 3 nguon, lam sach va thong ke
 |       |-- phan_tich.py      # Phan tich mo ta va tra loi cau hoi
-|       `-- bieu_do.py        # Ve bieu do (dang hoan thien - TV3)
+|       `-- bieu_do.py        # Ve 3 bieu do PNG (>= 150 dpi)
 |-- tests/
+|   |-- conftest.py           # Them src/ vao sys.path cho pytest
 |   |-- du_lieu_mau/          # Tep mau nho (< 100 KB) cho pytest
 |   |-- test_nap.py
 |   |-- test_lam_sach.py
@@ -106,7 +107,7 @@ nhom34_bui_min_va_thoi_tiet/
 
 ## Danh sach lop
 
-Bảng dưới đây liệt kê toàn bộ các lớp đang có trong mã nguồn `src/bui_min_thoi_tiet/` *(sẽ bổ sung lớp vẽ biểu đồ sau khi hoàn thiện `bieu_do.py`)*:
+Bảng dưới đây liệt kê toàn bộ **18 lớp** đang có trong mã nguồn `src/bui_min_thoi_tiet/`:
 
 | Ten lop | Tep chua | Trach nhiem |
 | --- | --- | --- |
@@ -126,7 +127,8 @@ Bảng dưới đây liệt kê toàn bộ các lớp đang có trong mã nguồ
 | `BoThongKeLamSach` | `src/bui_min_thoi_tiet/lam_sach.py` | Tính 4 chỉ số thống kê khuyết tật giữa bảng trước và sau khi làm sạch. |
 | `BangRongError` | `src/bui_min_thoi_tiet/phan_tich.py` | Ngoại lệ khi bảng đưa vào phân tích không có dòng nào. |
 | `CotToanGiaTriThieuError` | `src/bui_min_thoi_tiet/phan_tich.py` | Ngoại lệ khi một cột bắt buộc chỉ chứa toàn giá trị thiếu. |
-| `PhanTichBuiMin` | `src/bui_min_thoi_tiet/phan_tich.py` | Kiểm tra bảng sạch và phân loại điều kiện thời tiết phục vụ tổng hợp, trả lời câu hỏi phân tích. |
+| `PhanTichBuiMin` | `src/bui_min_thoi_tiet/phan_tich.py` | Kiểm tra bảng sạch, phân loại điều kiện thời tiết, tổng hợp theo nhóm (`tong_hop`) và trả lời câu hỏi phân tích (`tra_loi_cau_hoi`). |
+| `VeBieuDo` | `src/bui_min_thoi_tiet/bieu_do.py` | Nhận đối tượng `PhanTichBuiMin` để vẽ và lưu 3 biểu đồ PNG độ phân giải tối thiểu 150 dpi. |
 
 ## Quyet dinh lam sach du lieu
 
@@ -145,16 +147,26 @@ Số liệu chi tiết đối chiếu với `tai_lieu/tu_dien_du_lieu.md` (từ 
 
 ## Ket qua chinh
 
-*(Đang chờ TV3 hoàn thiện `tong_hop`, `tra_loi_cau_hoi` trong `phan_tich.py` và `ve_bieu_do` trong `bieu_do.py`, sau đó TV1 tích hợp vào `chay.py` để điền số liệu thật trùng khớp 100% với `ket_qua/tom_tat.json`.)*
+Số liệu dưới đây trùng khớp với `ket_qua/tom_tat.json` từ lần chạy `python chay.py --giai-doan tat-ca`:
 
 - **Số dòng dữ liệu thô đưa vào làm sạch (`so_dong_tho`, sau khi ghép 3 nguồn):** `29.100` dòng × `38` cột *(tổng 3 nguồn rời: 63 dòng trạm + 29.100 dòng PM2.5 + 35.040 dòng thời tiết = 64.203 dòng)*.
 - **Số dòng sạch (`so_dong_sach`, `data/processed/du_lieu_sach.csv`):** `21.553` dòng × `10` cột (`Ha Noi`: 12.965; `TP.HCM`: 8.588).
 - **Thống kê làm sạch (`thong_ke_lam_sach`):** `gia_tri_thieu = 7.547`, `ban_ghi_trung = 0`, `kieu_sai = 0`, `danh_muc_chuan_hoa = 29.100`.
-- **Chỉ số trả lời câu hỏi phân tích:** *(chờ `ket_qua/tom_tat.json`)*
+- **So sánh tỷ lệ giờ PM2.5 vượt ngưỡng (> 35 µg/m³) giữa giờ bất lợi (lặng gió, không mưa) và giờ thuận lợi (gió mạnh hoặc có mưa):**
+
+| Thành phố | Bất lợi (%) | Thuận lợi (%) | Hệ số chung (lần) | Mùa khô (lần) | Mùa mưa (lần) |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **Ha Noi** | `64.39` | `36.42` | `1.77` | `1.92` | `1.5` |
+| **TP.HCM** | `21.35` | `8.45` | `2.53` | `2.02` | `2.77` |
+
+- **Thành phố có hệ số chênh lệch lớn nhất (`thanh_pho_chenh_lech_lon_nhat`):** **`TP.HCM`** (`2.53` lần, so với `1.77` lần tại Hà Nội).
+- **Tệp kết quả sinh tự động:**
+  - Biểu đồ (`ket_qua/hinh/`): `h1_ty_le_vuot_theo_dieu_kien.png`, `h2_he_so_chenh_lech_theo_mua.png`, `h3_pm25_trung_binh_theo_thang.png`.
+  - Bảng (`ket_qua/bang/`): `b1_tong_hop_theo_thanh_pho.csv`, `b2_tong_hop_theo_dieu_kien.csv`, `b3_tong_hop_theo_mua_va_dieu_kien.csv`.
 
 ## Moi truong
 
 - **Hệ điều hành:** Windows (PowerShell)
 - **Phiên bản Python:** `3.12.9`
-- **Các thư viện chính:** ghim phiên bản chính xác bằng `==` trong `requirements.txt` (bao gồm `pandas==3.1.0`, `numpy==2.5.4`, `matplotlib==3.11.2`, `seaborn==0.13.2`, `PyYAML==6.0.3`, `requests==2.34.2`, `pytest==9.2.0`).
+- **Các thư viện chính:** ghim phiên bản chính xác bằng `==` trong `requirements.txt` (bao gồm `pandas==3.1.0`, `numpy==2.5.4`, `matplotlib==3.11.2`, `PyYAML==6.0.3`, `requests==2.34.2`, `pytest==9.2.0`).
 
