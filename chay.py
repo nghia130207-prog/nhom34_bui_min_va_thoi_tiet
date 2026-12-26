@@ -15,10 +15,12 @@ THU_MUC_SRC = THU_MUC_GOC / "src"
 if str(THU_MUC_SRC) not in sys.path:
     sys.path.insert(0, str(THU_MUC_SRC))
 
+from bui_min_thoi_tiet.bieu_do import ve_bieu_do
 from bui_min_thoi_tiet.cau_hinh import CauHinhDuAn
 from bui_min_thoi_tiet.lam_sach import ghep_nguon, lam_sach, thong_ke_lam_sach
 from bui_min_thoi_tiet.lop_co_so import LoiDuAnError, LoiNapDuLieuError
 from bui_min_thoi_tiet.nap import nap_tat_ca_nguon
+from bui_min_thoi_tiet.phan_tich import tong_hop, tra_loi_cau_hoi
 
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
 THU_MUC_KET_QUA_MAC_DINH = Path("ket_qua")
@@ -31,6 +33,16 @@ TEN_TEP_TRUNG_GIAN = {
 }
 TEN_TEP_GHEP = "du_lieu_ghep.csv"
 TEN_TEP_SACH = "du_lieu_sach.csv"
+THU_MUC_BANG = "bang"
+THU_MUC_HINH = "hinh"
+CAC_BANG_TONG_HOP: tuple[tuple[str, list[str]], ...] = (
+    ("b1_tong_hop_theo_thanh_pho.csv", ["thanh_pho"]),
+    ("b2_tong_hop_theo_dieu_kien.csv", ["thanh_pho", "dieu_kien"]),
+    (
+        "b3_tong_hop_theo_mua_va_dieu_kien.csv",
+        ["thanh_pho", "mua_trong_nam", "dieu_kien"],
+    ),
+)
 
 nhat_ky = logging.getLogger("bui_min_thoi_tiet.chay")
 
@@ -195,9 +207,9 @@ def xuat_tom_tat(
         so_dong_tho: so dong du lieu tho sau ghep dua vao lam sach.
         so_dong_sach: so dong sau khi lam sach du lieu.
         thong_ke_lam_sach_kq: tu dien 4 khoa thong ke lam sach tu lam_sach.py.
-        ket_qua: tu dien chi so tra loi cau hoi phan tich (cho TV3).
-        hinh: danh sach duong dan bieu do png da xuat (cho TV3).
-        bang: danh sach duong dan bang csv da xuat (cho TV3).
+        ket_qua: tu dien chi so tra loi cau hoi phan tich.
+        hinh: danh sach duong dan bieu do png da xuat.
+        bang: danh sach duong dan bang csv da xuat.
         thoi_gian_chay_giay: tong thoi gian chay pipeline tinh bang giay.
 
     Tra ve:
@@ -206,6 +218,7 @@ def xuat_tom_tat(
     Ngoai le:
         LoiCauHinhError: khi cau hinh thieu khoa nhom, thanh_vien hoac cau_hoi.
         OSError: khi khong tao duoc thu muc hoac khong ghi duoc tep JSON.
+        ValueError: khi du lieu chua gia tri khong hop le trong JSON (NaN/Infinity).
     """
     thu_muc_ket_qua = cau_hinh.thu_muc_ket_qua
     thu_muc_ket_qua.mkdir(parents=True, exist_ok=True)
@@ -238,7 +251,7 @@ def xuat_tom_tat(
     }
 
     with tep_tom_tat.open("w", encoding="utf-8") as f:
-        json.dump(noi_dung, f, ensure_ascii=False, indent=2)
+        json.dump(noi_dung, f, ensure_ascii=False, indent=2, allow_nan=False)
 
     nhat_ky.info("Da xuat tep tom tat tai %s", tep_tom_tat)
     return tep_tom_tat
@@ -266,8 +279,33 @@ def _doc_du_lieu_trung_gian(cau_hinh: CauHinhDuAn) -> dict[str, pd.DataFrame]:
                 "Hay chay 'python chay.py --giai-doan nap' truoc."
             )
         du_lieu[khoa] = pd.read_csv(duong_dan, encoding="utf-8", low_memory=False)
-        nhat_ky.info("Da doc tep trung gian %s (%d dong).", duong_dan, len(du_lieu[khoa]))
+        nhat_ky.info(
+            "Da doc tep trung gian %s (%d dong).", duong_dan, len(du_lieu[khoa])
+        )
     return du_lieu
+
+
+def _doc_du_lieu_sach(cau_hinh: CauHinhDuAn) -> pd.DataFrame:
+    """Doc bang du lieu sach tu data/processed/ de chay le giai doan.
+
+    Tham so:
+        cau_hinh: doi tuong CauHinhDuAn chua duong dan thu muc processed.
+
+    Tra ve:
+        Bang DataFrame du lieu sach voi cot thoi_diem kieu datetime.
+
+    Ngoai le:
+        LoiNapDuLieuError: khi khong tim thay tep du lieu sach trong data/processed/.
+    """
+    duong_dan = cau_hinh.thu_muc_processed / TEN_TEP_SACH
+    if not duong_dan.is_file():
+        raise LoiNapDuLieuError(
+            f"Khong tim thay tep du lieu sach '{duong_dan}'. "
+            "Hay chay 'python chay.py --giai-doan lam-sach' truoc."
+        )
+    df = pd.read_csv(duong_dan, parse_dates=["thoi_diem"], encoding="utf-8")
+    nhat_ky.info("Da doc tep du lieu sach %s (%d dong).", duong_dan, len(df))
+    return df
 
 
 def chay_nap(cau_hinh: CauHinhDuAn) -> dict[str, pd.DataFrame]:
@@ -385,62 +423,98 @@ def chay_lam_sach(
     return df_sach, thong_ke, so_dong_vao
 
 
-def chay_phan_tich(cau_hinh: CauHinhDuAn) -> int:
-    """Khung cho giai doan phan tich thong ke (cho tich hop phan_tich.py).
+def chay_phan_tich(
+    cau_hinh: CauHinhDuAn,
+    df_sach: pd.DataFrame | None = None,
+) -> tuple[dict[str, object], list[str]]:
+    """Tong hop cac bang ket qua CSV va tinh chi so tra loi cau hoi phan tich.
 
     Tham so:
         cau_hinh: doi tuong CauHinhDuAn da kiem tra hop le.
+        df_sach: bang du lieu sach; neu None se doc tu data/processed/.
 
     Tra ve:
-        So dong ket qua phan tich (tam thoi 0 khi chua trien khai).
+        Cap (ket_qua, ds_bang) gom tu dien chi so tra loi va danh sach duong dan CSV.
 
     Ngoai le:
-        Khong co.
+        LoiNapDuLieuError: khi chay le ma thieu tep du lieu sach.
+        LoiDuAnError: khi bang du lieu sach khong hop le.
+        OSError: khi khong tao duoc thu muc ket_qua/bang hoac khong ghi duoc CSV.
     """
-    _ = cau_hinh
     thoi_diem_bat_dau = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     nhat_ky.info("Bat dau giai doan 'phan-tich' luc %s.", thoi_diem_bat_dau)
-    nhat_ky.warning(
-        "Giai doan 'phan-tich' chua duoc trien khai (cho tong_hop va tra_loi_cau_hoi)."
-    )
+
+    df = df_sach if df_sach is not None else _doc_du_lieu_sach(cau_hinh)
+    thu_muc_bang = cau_hinh.thu_muc_ket_qua / THU_MUC_BANG
+    thu_muc_bang.mkdir(parents=True, exist_ok=True)
+
+    ds_bang: list[str] = []
+    tong_dong_bang = 0
+    for ten_tep, cot_nhom in CAC_BANG_TONG_HOP:
+        df_th = tong_hop(df, cot_nhom)
+        duong_dan = thu_muc_bang / ten_tep
+        df_th.to_csv(duong_dan, index=False, encoding="utf-8")
+        ds_bang.append(duong_dan.as_posix())
+        tong_dong_bang += len(df_th)
+        nhat_ky.info(
+            "Da xuat bang %s (%d dong, nhom theo %s).",
+            duong_dan,
+            len(df_th),
+            cot_nhom,
+        )
+
+    ket_qua = tra_loi_cau_hoi(df)
+    nhat_ky.info("Chi so tra loi cau hoi: %s", ket_qua)
     ghi_log_giai_doan(
         ten_giai_doan="phan-tich",
         thoi_diem_bat_dau=thoi_diem_bat_dau,
-        dong_vao=0,
-        dong_ra=0,
+        dong_vao=len(df),
+        dong_ra=tong_dong_bang,
         dong_loai=0,
-        ly_do="Chua hoan thien tong_hop va tra_loi_cau_hoi trong phan_tich.py.",
+        ly_do=(
+            f"Xuat {len(ds_bang)} bang tong hop CSV va "
+            f"{len(ket_qua)} chi so tra loi cau hoi."
+        ),
     )
-    return 0
+    return ket_qua, ds_bang
 
 
-def chay_bieu_do(cau_hinh: CauHinhDuAn) -> int:
-    """Khung cho giai doan ve bieu do (cho tich hop bieu_do.py).
+def chay_bieu_do(
+    cau_hinh: CauHinhDuAn,
+    df_sach: pd.DataFrame | None = None,
+) -> list[str]:
+    """Ve cac bieu do PNG (>= 150 dpi) va luu vao thu muc ket_qua/hinh/.
 
     Tham so:
         cau_hinh: doi tuong CauHinhDuAn da kiem tra hop le.
+        df_sach: bang du lieu sach; neu None se doc tu data/processed/.
 
     Tra ve:
-        So bieu do da xuat (tam thoi 0 khi chua trien khai).
+        Danh sach duong dan tuong doi (dang POSIX) toi cac tep PNG da luu.
 
     Ngoai le:
-        Khong co.
+        LoiNapDuLieuError: khi chay le ma thieu tep du lieu sach.
+        LoiDuAnError: khi bang du lieu sach khong hop le.
+        OSError: khi khong tao duoc thu muc ket_qua/hinh hoac khong ghi duoc anh.
     """
-    _ = cau_hinh
     thoi_diem_bat_dau = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     nhat_ky.info("Bat dau giai doan 'bieu-do' luc %s.", thoi_diem_bat_dau)
-    nhat_ky.warning(
-        "Giai doan 'bieu-do' chua duoc trien khai (cho mo-dun bieu_do.py)."
-    )
+
+    df = df_sach if df_sach is not None else _doc_du_lieu_sach(cau_hinh)
+    thu_muc_hinh = cau_hinh.thu_muc_ket_qua / THU_MUC_HINH
+    ds_tep = ve_bieu_do(df, thu_muc_hinh)
+    ds_hinh = [tep.as_posix() for tep in ds_tep]
+    nhat_ky.info("Da xuat %d bieu do: %s", len(ds_hinh), ds_hinh)
+
     ghi_log_giai_doan(
         ten_giai_doan="bieu-do",
         thoi_diem_bat_dau=thoi_diem_bat_dau,
-        dong_vao=0,
-        dong_ra=0,
+        dong_vao=len(df),
+        dong_ra=len(ds_hinh),
         dong_loai=0,
-        ly_do="Chua trien khai mo-dun bieu_do.py.",
+        ly_do=f"Xuat {len(ds_hinh)} bieu do PNG (>= 150 dpi) vao {thu_muc_hinh.as_posix()}.",
     )
-    return 0
+    return ds_hinh
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -485,9 +559,13 @@ def main(argv: list[str] | None = None) -> int:
 
     trang_thai: dict[str, Any] = {
         "du_lieu_tho": None,
+        "df_sach": None,
         "so_dong_tho": 0,
         "so_dong_sach": 0,
         "thong_ke_lam_sach": None,
+        "ket_qua": None,
+        "bang": None,
+        "hinh": None,
     }
     try:
         for ten_gd in ds_can_chay:
@@ -499,13 +577,20 @@ def main(argv: list[str] | None = None) -> int:
                 df_sach, thong_ke, so_dong_tho = chay_lam_sach(
                     cau_hinh, du_lieu_tho=trang_thai["du_lieu_tho"]
                 )
+                trang_thai["df_sach"] = df_sach
                 trang_thai["so_dong_tho"] = so_dong_tho
                 trang_thai["so_dong_sach"] = len(df_sach)
                 trang_thai["thong_ke_lam_sach"] = thong_ke
             elif ten_gd == "phan-tich":
-                chay_phan_tich(cau_hinh)
+                ket_qua, ds_bang = chay_phan_tich(
+                    cau_hinh, df_sach=trang_thai["df_sach"]
+                )
+                trang_thai["ket_qua"] = ket_qua
+                trang_thai["bang"] = ds_bang
             elif ten_gd == "bieu-do":
-                chay_bieu_do(cau_hinh)
+                trang_thai["hinh"] = chay_bieu_do(
+                    cau_hinh, df_sach=trang_thai["df_sach"]
+                )
             print(f"[xong] {ten_gd}")
 
         thoi_gian_chay = time.perf_counter() - bat_dau_dong_ho
@@ -515,6 +600,9 @@ def main(argv: list[str] | None = None) -> int:
                 so_dong_tho=trang_thai["so_dong_tho"],
                 so_dong_sach=trang_thai["so_dong_sach"],
                 thong_ke_lam_sach_kq=trang_thai["thong_ke_lam_sach"],
+                ket_qua=trang_thai["ket_qua"],
+                hinh=trang_thai["hinh"],
+                bang=trang_thai["bang"],
                 thoi_gian_chay_giay=thoi_gian_chay,
             )
     except LoiDuAnError as loi:
