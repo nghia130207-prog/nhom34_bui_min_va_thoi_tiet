@@ -1,8 +1,4 @@
-"""Kiem thu don vi cho mo-dun bui_min_thoi_tiet.lam_sach.
-
-Chi doc du lieu mau nho trong tests/du_lieu_mau/ va DataFrame tao tai cho,
-khong goi mang va khong doc thu muc data/.
-"""
+"""Kiem thu don vi cho mo-dun bui_min_thoi_tiet.lam_sach."""
 
 import sys
 from pathlib import Path
@@ -28,8 +24,8 @@ from bui_min_thoi_tiet.nap import TrinhNapCSV, TrinhNapOpenAQ, TrinhNapThoiTiet
 THU_MUC_MAU = Path(__file__).parent / "du_lieu_mau"
 
 
-def _tao_bang_nen(ban_ghi: list[dict[str, object]]) -> pd.DataFrame:
-    """Tao DataFrame mau theo schema dau vao chuan cua lam_sach."""
+def _tao_bang_nen(ban_ghi: list) -> pd.DataFrame:
+    """Tao DataFrame mau theo luoc do 6 cot nen cua lam_sach."""
     cot = [
         "thoi_diem",
         "thanh_pho",
@@ -43,7 +39,8 @@ def _tao_bang_nen(ban_ghi: list[dict[str, object]]) -> pd.DataFrame:
     return pd.DataFrame(ban_ghi, columns=cot)
 
 
-def test_ghep_nguon_tu_du_lieu_mau() -> None:
+def test_ghep_nguon_tu_du_lieu_mau():
+    """Kiem tra ghep 3 bang mau khong mat dong va khop du thoi tiet."""
     df_tram = TrinhNapCSV(THU_MUC_MAU / "danh_sach_tram_mau.csv").nap()
     df_pm25 = TrinhNapOpenAQ(
         THU_MUC_MAU / "pm25_hanoi_mau.json", cam_bien_id=21632
@@ -58,7 +55,8 @@ def test_ghep_nguon_tu_du_lieu_mau() -> None:
     assert df_ghep["ten_tram"].eq("Hanoi").all()
 
 
-def test_ghep_nguon_trung_khoa_tram_nem_loi() -> None:
+def test_ghep_nguon_trung_khoa_tram_nem_loi():
+    """Kiem tra ghep_nguon nem LoiLamSachError khi bang tram trung khoa."""
     df_tram = TrinhNapCSV(THU_MUC_MAU / "danh_sach_tram_mau.csv").nap()
     df_tram_trung = pd.concat([df_tram, df_tram.iloc[[0]]], ignore_index=True)
     df_pm25 = TrinhNapOpenAQ(
@@ -72,7 +70,8 @@ def test_ghep_nguon_trung_khoa_tram_nem_loi() -> None:
         ghep_nguon(df_pm25, df_tram_trung, df_thoi_tiet)
 
 
-def test_lam_sach_cau_truc_va_kieu_du_lieu() -> None:
+def test_lam_sach_cau_truc_va_kieu_du_lieu():
+    """Kiem tra dau ra lam_sach co dung 10 cot va dung kieu du lieu."""
     df_tram = TrinhNapCSV(THU_MUC_MAU / "danh_sach_tram_mau.csv").nap()
     df_pm25 = TrinhNapOpenAQ(
         THU_MUC_MAU / "pm25_hanoi_mau.json", cam_bien_id=21632
@@ -94,7 +93,8 @@ def test_lam_sach_cau_truc_va_kieu_du_lieu() -> None:
     assert pd.api.types.is_bool_dtype(df_sach["vuot_nguong"])
 
 
-def test_lam_sach_khong_sua_bang_goc_va_luy_dang() -> None:
+def test_lam_sach_khong_sua_bang_goc_va_luy_dang():
+    """Kiem tra lam_sach khong sua bang goc va cho cung ket qua khi chay lai."""
     df_goc = _tao_bang_nen(
         [
             {
@@ -124,14 +124,16 @@ def test_lam_sach_khong_sua_bang_goc_va_luy_dang() -> None:
     pd.testing.assert_frame_equal(df_lan_1, df_lan_2)
 
 
-def test_lam_sach_bang_rong() -> None:
+def test_lam_sach_bang_rong():
+    """Kiem tra bang dau vao rong van tra ve bang rong dung 10 cot."""
     df_rong = _tao_bang_nen([])
     df_sach = lam_sach(df_rong)
     assert df_sach.shape == (0, 10)
     assert tuple(df_sach.columns) == COT_DAU_RA
 
 
-def test_lam_sach_thieu_cot_nem_loi() -> None:
+def test_lam_sach_thieu_cot_nem_loi():
+    """Kiem tra bang thieu cot bat buoc nem ngoai le ThieuCotError."""
     df_thieu = pd.DataFrame(
         {"thoi_diem": ["2022-01-01T00:00"], "thanh_pho": ["Ha Noi"]}
     )
@@ -139,7 +141,8 @@ def test_lam_sach_thieu_cot_nem_loi() -> None:
         lam_sach(df_thieu)
 
 
-def test_lam_sach_cot_toan_nan_nem_loi() -> None:
+def test_lam_sach_cot_toan_nan_nem_loi():
+    """Kiem tra cot bat buoc toan NaN nem ngoai le LoiLamSachError."""
     df_nan = _tao_bang_nen(
         [
             {
@@ -156,7 +159,8 @@ def test_lam_sach_cot_toan_nan_nem_loi() -> None:
         lam_sach(df_nan)
 
 
-def test_lam_sach_loai_ma_loi_giu_gia_tri_khong() -> None:
+def test_lam_sach_loai_ma_loi_giu_gia_tri_khong():
+    """Kiem tra loai ma loi 985.0, so am, NaN nhung giu nguyen pm25 == 0.0."""
     df = _tao_bang_nen(
         [
             {
@@ -198,7 +202,8 @@ def test_lam_sach_loai_ma_loi_giu_gia_tri_khong() -> None:
     assert df_sach["pm25"].iloc[0] == 0.0
 
 
-def test_lam_sach_khu_trung_theo_khoa() -> None:
+def test_lam_sach_khu_trung_theo_khoa():
+    """Kiem tra khu dong trung khoa (cam_bien_id, thoi_diem) giu ban ghi dau."""
     df = _tao_bang_nen(
         [
             {
@@ -224,7 +229,8 @@ def test_lam_sach_khu_trung_theo_khoa() -> None:
     assert df_sach["pm25"].iloc[0] == 20.0
 
 
-def test_lam_sach_bien_nguong_gio_mua_pm25_va_mua_nam() -> None:
+def test_lam_sach_bien_nguong_gio_mua_pm25_va_mua_nam():
+    """Kiem tra gia tri bien cua 4 cot dan xuat muc_gio, co_mua, vuot_nguong, mua."""
     df = _tao_bang_nen(
         [
             {
@@ -278,7 +284,8 @@ def test_lam_sach_bien_nguong_gio_mua_pm25_va_mua_nam() -> None:
     ]
 
 
-def test_thong_ke_lam_sach_khop_tinh_tay_va_kieu_int() -> None:
+def test_thong_ke_lam_sach_khop_tinh_tay_va_kieu_int():
+    """Kiem tra thong_ke_lam_sach khop so dem tay va tra ve dung kieu int."""
     df_ban = _tao_bang_nen(
         [
             {
@@ -341,7 +348,8 @@ def test_thong_ke_lam_sach_khop_tinh_tay_va_kieu_int() -> None:
     }
 
 
-def test_thong_ke_lam_sach_bang_da_sach_bang_khong() -> None:
+def test_thong_ke_lam_sach_bang_da_sach_bang_khong():
+    """Kiem tra bang da sach cho ca 4 chi so thong ke bang 0."""
     df = _tao_bang_nen(
         [
             {
