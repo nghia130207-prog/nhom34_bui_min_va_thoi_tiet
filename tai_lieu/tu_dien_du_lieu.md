@@ -43,7 +43,7 @@ Tài liệu mô tả cấu trúc bảng dữ liệu sạch đầu ra của hàm 
 | `luong_mua_mm` | Lượng mưa trong giờ | `float64` | mm | `0.0` đến `20.0` (trung vị `0.0`, trung bình `0.27`) | Lấy từ `precipitation` (Open-Meteo). | 
 | `muc_gio` | Phân nhóm mức gió theo ngưỡng cấu hình | `str` (`object`) | — | `"Lang gio"` (6.613), `"Gio vua"` (12.854), `"Gio manh"` (2.086) | `< 6.0`: `"Lang gio"`; `6.0 <= v < 15.0`: `"Gio vua"`; `>= 15.0`: `"Gio manh"` (ngưỡng đọc từ `cau_hinh.yaml`). | 
 | `co_mua` | Cờ báo giờ có mưa hay không | `bool` | — | `False` (15.585), `True` (5.968) | `luong_mua_mm > 0`. | 
-| `vuot_nguong` | Cờ báo nồng độ PM2.5 vượt ngưỡng an toàn | `bool` | — | `False` (14.096), `True` (7.457) | `pm25 > 35.0` (ngưỡng `nguong_pm25` đọc từ `cau_hinh.yaml`). | 
+| `vuot_nguong` | Cờ báo nồng độ PM2.5 vượt ngưỡng an toàn | `bool` | — | `False` (14.096), `True` (7.457) | `pm25 > 35.0` (ngưỡng `nguong_pm25_an_toan` đọc từ `cau_hinh.yaml`). | 
 | `mua_trong_nam` | Nhãn mùa phục vụ so sánh giữa hai thành phố | `str` (`object`) | — | `"Mua mua"` (12.233), `"Mua kho"` (9.320) | Tháng thuộc `5, 6, 7, 8, 9, 10`: `"Mua mua"`; các tháng còn lại: `"Mua kho"` (đọc từ `cau_hinh.yaml`). | 
 
 ## 4. Bảng quyết định làm sạch
@@ -68,4 +68,4 @@ Tài liệu mô tả cấu trúc bảng dữ liệu sạch đầu ra của hàm 
 
 3. **Mất dữ liệu TP.HCM nửa cuối năm 2023:** Sau bước làm sạch, TP.HCM chỉ còn dữ liệu hợp lệ đến `2023-07-16 16:00:00` (2.708 giờ trong năm 2023 so với 6.445 giờ của Hà Nội), nên cần cẩn trọng khi so sánh tỷ lệ theo năm giữa hai thành phố.
 
-4. **Giấy phép trạm `21631` (TP.HCM):** OpenAQ API để trống trường `licenses` cho location `7440` (`Ho Chi Minh City`). Không sửa tay file gốc `data/raw/danh_sach_tram.csv`; thông tin giấy phép sẽ được TV1 đối chiếu thêm từ OpenAQ để ghi chú trong `README.md`.
+4. **Giấy phép trạm `21631` (TP.HCM):** Cả OpenAQ API và trang [OpenAQ Explorer #7440](https://www.google.com/search?q=https%3A%2F%2Fexplore.openaq.org%2Flocations%2F7440) (`US Diplomatic Post: Ho Chi Minh City`) đều **không gắn nhãn `License` riêng** (`Owner: Unknown Governmental Organization`, `Provider: Ho Chi Minh City`, `Instrument: Government Monitor`, `Reporting since 09/11/2016`). Không sửa tay file gốc `data/raw/danh_sach_tram.csv`; nhóm sử dụng công khai theo điều khoản nền tảng OpenAQ cho mục đích học tập (đã cập nhật đồng bộ trong `README.md`).
