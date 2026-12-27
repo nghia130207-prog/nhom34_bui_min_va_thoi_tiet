@@ -3,7 +3,6 @@
 from abc import ABC, abstractmethod
 import logging
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -13,7 +12,7 @@ from .lop_co_so import LoiDuAnError, ThieuCotError
 
 nhat_ky = logging.getLogger(__name__)
 
-COT_DAU_RA: tuple[str, ...] = (
+COT_DAU_RA = (
     "thoi_diem",
     "thanh_pho",
     "cam_bien_id",
@@ -28,41 +27,19 @@ COT_DAU_RA: tuple[str, ...] = (
 
 
 class LoiLamSachError(LoiDuAnError):
-    """Ngoai le xay ra khi du lieu vi pham quy tac ghep nguon hoac lam sach."""
+    """Ngoai le khi du lieu vi pham quy tac ghep nguon hoac lam sach."""
 
 
 def _tim_tep_cau_hinh() -> Path:
-    """Tim duong dan toi tep cau_hinh.yaml tu thu muc hien tai hoac goc du an.
-
-    Tham so:
-        Khong co.
-
-    Tra ve:
-        Doi tuong Path tro toi tep cau_hinh.yaml.
-
-    Ngoai le:
-        Khong co.
-    """
+    """Tim duong dan toi tep cau_hinh.yaml tu thu muc hien tai hoac goc du an."""
     tep_hien_tai = Path("cau_hinh.yaml")
     if tep_hien_tai.is_file():
         return tep_hien_tai
     return Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
 
 
-def _chuan_hoa_cau_hinh(
-    cau_hinh: CauHinhDuAn | dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Chuyen cau hinh dau vao sang dang tu dien de cac lop xu ly dung chung.
-
-    Tham so:
-        cau_hinh: doi tuong CauHinhDuAn, tu dien cau hinh, hoac None de doc mac dinh.
-
-    Tra ve:
-        Tu dien chua toan bo tham so cau hinh cua du an.
-
-    Ngoai le:
-        LoiLamSachError: khi cau_hinh khong dung kieu ho tro.
-    """
+def _chuan_hoa_cau_hinh(cau_hinh=None) -> dict:
+    """Chuyen cau hinh dau vao ve dang dict de cac lop xu ly dung chung."""
     if cau_hinh is None:
         return CauHinhDuAn(_tim_tep_cau_hinh()).thanh_dict()
     if isinstance(cau_hinh, CauHinhDuAn):
@@ -73,56 +50,25 @@ def _chuan_hoa_cau_hinh(
 
 
 class BoXuLyDuLieu(ABC):
-    """Lop truu tuong cung cap ham kiem tra cot va cau hinh dung chung."""
+    """Lop truu tuong chua cau hinh va cac phuong thuc kiem tra dung chung."""
 
-    def __init__(self, cau_hinh: CauHinhDuAn | dict[str, Any] | None = None) -> None:
-        """Khoi tao bo xu ly voi tham so cau hinh du an.
-
-        Tham so:
-            cau_hinh: doi tuong CauHinhDuAn, tu dien cau hinh, hoac None.
-
-        Tra ve:
-            Khong co.
-
-        Ngoai le:
-            LoiLamSachError: khi cau hinh truyen vao khong hop le.
-        """
+    def __init__(self, cau_hinh=None):
+        """Khoi tao bo xu ly voi tham so cau hinh du an."""
         self._cau_hinh = _chuan_hoa_cau_hinh(cau_hinh)
 
+    @classmethod
+    def tu_tep_cau_hinh(cls, duong_dan="cau_hinh.yaml"):
+        """Tao bo xu ly tu duong dan tep cau hinh YAML."""
+        return cls(cau_hinh=CauHinhDuAn(duong_dan))
+
     @property
-    def cau_hinh(self) -> dict[str, Any]:
-        """Tra ve tu dien cau hinh dang duoc bo xu ly su dung.
-
-        Tham so:
-            Khong co.
-
-        Tra ve:
-            Tu dien chua tham so cau hinh.
-
-        Ngoai le:
-            Khong co.
-        """
+    def cau_hinh(self) -> dict:
+        """Tra ve tu dien cau hinh dang su dung."""
         return self._cau_hinh
 
     @staticmethod
-    def kiem_tra_cot_bat_buoc(
-        df: pd.DataFrame,
-        cot_bat_buoc: tuple[str, ...],
-        ten_bang: str,
-    ) -> None:
-        """Kiem tra DataFrame co du cac cot bat buoc hay khong.
-
-        Tham so:
-            df: bang DataFrame can kiem tra.
-            cot_bat_buoc: bo ten cot bat buoc phai co trong bang.
-            ten_bang: ten mo ta bang de ghi vao thong bao loi.
-
-        Tra ve:
-            Khong co.
-
-        Ngoai le:
-            ThieuCotError: khi bang thieu it nhat mot cot trong cot_bat_buoc.
-        """
+    def kiem_tra_cot_bat_buoc(df: pd.DataFrame, cot_bat_buoc, ten_bang: str):
+        """Kiem tra DataFrame co du cac cot bat buoc hay khong."""
         cot_thieu = [cot for cot in cot_bat_buoc if cot not in df.columns]
         if cot_thieu:
             raise ThieuCotError(
@@ -131,17 +77,7 @@ class BoXuLyDuLieu(ABC):
 
     @staticmethod
     def chuan_hoa_moc_thoi_gian(chuoi_gio: pd.Series) -> pd.Series:
-        """Chuyen cot thoi gian ve datetime64[ns] gio Viet Nam khong mui gio.
-
-        Tham so:
-            chuoi_gio: Series chua chuoi hoac moc thoi gian can chuan hoa.
-
-        Tra ve:
-            Series kieu datetime64[ns] theo gio Asia/Ho_Chi_Minh, khong con mui gio.
-
-        Ngoai le:
-            Khong co.
-        """
+        """Chuyen cot thoi gian ve datetime64[ns] gio Viet Nam khong mui gio."""
         if chuoi_gio.empty:
             return pd.Series(dtype="datetime64[ns]", index=chuoi_gio.index)
 
@@ -172,55 +108,27 @@ class BoXuLyDuLieu(ABC):
         return pd.to_datetime(chuoi_gio, errors="coerce").astype("datetime64[ns]")
 
     @abstractmethod
-    def thuc_hien(self, *args: Any, **kwargs: Any) -> Any:
-        """Thuc thi buoc xu ly chinh cua lop con.
-
-        Tham so:
-            *args: cac doi so vi tri tuy theo lop con.
-            **kwargs: cac doi so tu khoa tuy theo lop con.
-
-        Tra ve:
-            Ket qua sau khi xu ly.
-
-        Ngoai le:
-            LoiDuAnError: khi du lieu dau vao khong hop le.
-        """
+    def thuc_hien(self, *args, **kwargs):
+        """Thuc thi buoc xu ly chinh cua lop con."""
 
     def __repr__(self) -> str:
-        """Tra ve chuoi bieu dien ngan gon cua doi tuong xu ly.
+        """Tra ve chuoi bieu dien ky thuat cua doi tuong."""
+        return f"{type(self).__name__}()"
 
-        Tham so:
-            Khong co.
-
-        Tra ve:
-            Chuoi mo ta ten lop.
-
-        Ngoai le:
-            Khong co.
-        """
-        return f"{self.__class__.__name__}()"
+    def __str__(self) -> str:
+        """Tra ve mo ta ngan gon cua doi tuong xu ly."""
+        return f"Bo xu ly du lieu: {type(self).__name__}"
 
 
 class BoGhepNguon(BoXuLyDuLieu):
-    """Ghep 3 bang tho (PM2.5, danh sach tram, thoi tiet) theo khoa co ten."""
+    """Ghep 3 bang tho (PM2.5, danh sach tram, thoi tiet) thanh mot bang."""
 
     _COT_PM25 = ("cam_bien_id", "value", "period.datetimeFrom.local")
     _COT_TRAM = ("cam_bien_id", "ten_tram")
     _COT_THOI_TIET = ("thanh_pho", "time", "wind_speed_10m", "precipitation")
 
     def _chuan_bi_bang_tram(self, df_tram: pd.DataFrame) -> pd.DataFrame:
-        """Loc cac cam bien muc tieu, kiem khoa trung va gan nhan thanh pho chuan.
-
-        Tham so:
-            df_tram: bang danh sach tram goc tu danh_sach_tram.csv.
-
-        Tra ve:
-            Bang tram da loc chi gom cam_bien_id, ten_tram va thanh_pho.
-
-        Ngoai le:
-            ThieuCotError: khi thieu cot bat buoc.
-            LoiLamSachError: khi khoa cam_bien_id bi trung hoac ten tram khong khop quy tac.
-        """
+        """Loc cam bien muc tieu, kiem khoa trung va gan nhan thanh pho chuan."""
         self.kiem_tra_cot_bat_buoc(df_tram, self._COT_TRAM, "tram")
         tram = df_tram.copy()
 
@@ -264,20 +172,7 @@ class BoGhepNguon(BoXuLyDuLieu):
         df_tram: pd.DataFrame,
         df_thoi_tiet: pd.DataFrame,
     ) -> pd.DataFrame:
-        """Ghep PM2.5 voi bang tram theo cam_bien_id, roi ghep voi thoi tiet.
-
-        Tham so:
-            df_pm25: bang du lieu PM2.5 theo gio tu OpenAQ.
-            df_tram: bang danh sach tram tu danh_sach_tram.csv.
-            df_thoi_tiet: bang thoi tiet theo gio tu Open-Meteo.
-
-        Tra ve:
-            Mot DataFrame tho da hop nhat du 3 nguon de truyen vao lam_sach(df).
-
-        Ngoai le:
-            ThieuCotError: khi mot trong 3 bang thieu cot bat buoc.
-            LoiLamSachError: khi khoa ghep bi trung o bang phai.
-        """
+        """Ghep PM2.5 voi bang tram theo cam_bien_id, roi ghep voi thoi tiet."""
         self.kiem_tra_cot_bat_buoc(df_pm25, self._COT_PM25, "pm25")
         self.kiem_tra_cot_bat_buoc(df_thoi_tiet, self._COT_THOI_TIET, "thoi_tiet")
 
@@ -315,11 +210,11 @@ class BoGhepNguon(BoXuLyDuLieu):
         thoi_tiet["thanh_pho"] = thoi_tiet["thanh_pho"].astype(str).str.strip()
 
         if thoi_tiet.duplicated(subset=["thanh_pho", "thoi_diem"]).any():
-            so_trung_tt = int(
+            so_trung = int(
                 thoi_tiet.duplicated(subset=["thanh_pho", "thoi_diem"]).sum()
             )
             raise LoiLamSachError(
-                f"Bang thoi tiet co {so_trung_tt} dong trung khoa (thanh_pho, thoi_diem)."
+                f"Bang thoi tiet co {so_trung} dong trung khoa (thanh_pho, thoi_diem)."
             )
 
         cot_tt = ["thanh_pho", "thoi_diem", "wind_speed_10m", "precipitation"]
@@ -345,14 +240,13 @@ class BoGhepNguon(BoXuLyDuLieu):
                 khong_khop_2,
             )
         ghep_2 = ghep_2.drop(columns="_merge")
-
         return ghep_2.reset_index(drop=True)
 
 
 class BoLamSach(BoXuLyDuLieu):
     """Lam sach bang du lieu da hop nhat ve dung 10 cot chuan cua du an."""
 
-    _ANH_XA_COT_BAT_BUOC: dict[str, tuple[str, ...]] = {
+    _ANH_XA_COT_BAT_BUOC = {
         "thoi_diem": ("thoi_diem", "period.datetimeFrom.local", "time"),
         "thanh_pho": ("thanh_pho", "ten_tram"),
         "cam_bien_id": ("cam_bien_id",),
@@ -360,7 +254,7 @@ class BoLamSach(BoXuLyDuLieu):
         "toc_do_gio_kmh": ("toc_do_gio_kmh", "wind_speed_10m"),
         "luong_mua_mm": ("luong_mua_mm", "precipitation"),
     }
-    _COT_NEN: tuple[str, ...] = (
+    _COT_NEN = (
         "thoi_diem",
         "thanh_pho",
         "cam_bien_id",
@@ -368,25 +262,10 @@ class BoLamSach(BoXuLyDuLieu):
         "toc_do_gio_kmh",
         "luong_mua_mm",
     )
-    _COT_SO: tuple[str, ...] = (
-        "cam_bien_id",
-        "pm25",
-        "toc_do_gio_kmh",
-        "luong_mua_mm",
-    )
+    _COT_SO = ("cam_bien_id", "pm25", "toc_do_gio_kmh", "luong_mua_mm")
 
-    def _bang_chuan_hoa_thanh_pho(self) -> dict[str, str]:
-        """Tao tu dien chuan hoa ten thanh pho (bao gom ca nhan da chuan).
-
-        Tham so:
-            Khong co.
-
-        Tra ve:
-            Tu dien anh xa ten thanh pho goc sang 'Ha Noi' hoac 'TP.HCM'.
-
-        Ngoai le:
-            Khong co.
-        """
+    def _bang_chuan_hoa_thanh_pho(self) -> dict:
+        """Tao tu dien chuan hoa ten thanh pho (gom ca nhan da chuan)."""
         quy_tac = dict(
             self._cau_hinh.get("lam_sach", {}).get("chuan_hoa_thanh_pho", {})
         )
@@ -395,22 +274,16 @@ class BoLamSach(BoXuLyDuLieu):
         return quy_tac
 
     def _chuan_hoa_ten_cot(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Kiem tra du 6 cot dau vao va doi ten ve bo cot chuan.
-
-        Tham so:
-            df: bang du lieu dau vao (sau ghep_nguon hoac bang cung luoc do).
-
-        Tra ve:
-            Ban sao DataFrame gom du 6 cot nen da doi ve ten chuan.
-
-        Ngoai le:
-            ThieuCotError: khi thieu bat ky cot nen nao.
-        """
-        cot_thieu: list[str] = []
-        anh_xa_chon: dict[str, str] = {}
+        """Kiem tra du 6 cot dau vao va doi ten ve bo cot chuan."""
+        cot_thieu = []
+        anh_xa_chon = {}
 
         for cot_chuan, danh_sach_ten in self._ANH_XA_COT_BAT_BUOC.items():
-            ten_khop = next((c for c in danh_sach_ten if c in df.columns), None)
+            ten_khop = None
+            for ten in danh_sach_ten:
+                if ten in df.columns:
+                    ten_khop = ten
+                    break
             if ten_khop is None:
                 cot_thieu.append(cot_chuan)
             else:
@@ -427,17 +300,7 @@ class BoLamSach(BoXuLyDuLieu):
         return ket_qua
 
     def _ep_kieu_va_thoi_gian(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Ep kieu so, chuan hoa moc thoi gian va chuan hoa nhan thanh pho.
-
-        Tham so:
-            df: bang du lieu da co du 6 cot nen theo ten chuan.
-
-        Tra ve:
-            Bang du lieu da ep dung kieu (datetime64[ns], so va chuoi thanh pho chuan).
-
-        Ngoai le:
-            Khong co.
-        """
+        """Ep kieu so, chuan hoa moc thoi gian va chuan hoa nhan thanh pho."""
         ket_qua = df.copy()
         tong_kieu_sai = 0
 
@@ -458,7 +321,9 @@ class BoLamSach(BoXuLyDuLieu):
         )
         chuoi_tp_sach = chuoi_tp.astype("string").str.strip()
         tp_chuan = chuoi_tp_sach.map(quy_tac)
-        so_chuan_hoa = int((chuoi_tp_sach.notna() & (chuoi_tp_sach != tp_chuan)).sum())
+        so_chuan_hoa = int(
+            (chuoi_tp_sach.notna() & (chuoi_tp_sach != tp_chuan)).sum()
+        )
         ket_qua["thanh_pho"] = tp_chuan
 
         nhat_ky.info(
@@ -471,17 +336,7 @@ class BoLamSach(BoXuLyDuLieu):
         return ket_qua
 
     def _xu_ly_thieu_va_ma_loi(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Doi ma loi cam bien va gia tri am thanh thieu, roi loai dong thieu.
-
-        Tham so:
-            df: bang du lieu sau buoc ep kieu va chuan hoa thoi gian.
-
-        Tra ve:
-            Bang du lieu khong con NaN va khong con ma loi cam bien o 6 cot nen.
-
-        Ngoai le:
-            LoiLamSachError: khi bang khac rong nhung co it nhat mot cot nen toan NaN.
-        """
+        """Doi ma loi cam bien va gia tri am thanh thieu, roi loai dong thieu."""
         ket_qua = df.copy()
         so_dong_truoc = len(ket_qua)
 
@@ -495,7 +350,7 @@ class BoLamSach(BoXuLyDuLieu):
                     f"{', '.join(cot_toan_nan)}"
                 )
 
-        # Doc ma loi cam bien PM2.5 tu cau_hinh.yaml (mac dinh [985.0] neu chua khai)
+        # Doc ma loi cam bien PM2.5 tu cau_hinh.yaml (mac dinh [985.0])
         ma_loi = [
             float(x)
             for x in self._cau_hinh.get("lam_sach", {}).get("ma_loi_pm25", [985.0])
@@ -504,7 +359,7 @@ class BoLamSach(BoXuLyDuLieu):
         so_ma_loi = int(mat_na_loi.sum())
         ket_qua["pm25"] = ket_qua["pm25"].where(~mat_na_loi)
 
-        # Giu pm25 == 0.0 theo quy uoc nhom; chi doi gia tri am (< 0) thanh thieu
+        # Giu pm25 == 0.0 theo quy uoc nhom; chi loai gia tri am (< 0)
         so_am = int(
             (ket_qua["pm25"] < 0).sum()
             + (ket_qua["toc_do_gio_kmh"] < 0).sum()
@@ -539,22 +394,9 @@ class BoLamSach(BoXuLyDuLieu):
         return ket_qua.reset_index(drop=True)
 
     def _khu_ban_ghi_trung(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Loai bo cac ban ghi trung theo khoa chinh (cam_bien_id, thoi_diem).
-
-        Tham so:
-            df: bang du lieu sau khi da xu ly gia tri thieu va ma loi.
-
-        Tra ve:
-            Bang du lieu khong con dong trung khoa (cam_bien_id, thoi_diem),
-            da sap xep theo cam_bien_id va thoi_diem.
-
-        Ngoai le:
-            Khong co.
-        """
-        ket_qua = df.copy()
-        so_dong_truoc = len(ket_qua)
-
-        ket_qua = ket_qua.sort_values(
+        """Loai bo cac ban ghi trung theo khoa chinh (cam_bien_id, thoi_diem)."""
+        so_dong_truoc = len(df)
+        ket_qua = df.sort_values(
             by=["cam_bien_id", "thoi_diem"], kind="mergesort"
         )
         ket_qua = ket_qua.drop_duplicates(
@@ -571,17 +413,7 @@ class BoLamSach(BoXuLyDuLieu):
         return ket_qua.reset_index(drop=True)
 
     def _tao_cot_dan_xuat(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Tao 4 cot dan xuat theo nguong trong cau_hinh.yaml va chot dung 10 cot.
-
-        Tham so:
-            df: bang du lieu sau buoc khu ban ghi trung.
-
-        Tra ve:
-            Bang DataFrame sach gom dung 10 cot theo thu tu quy uoc cua du an.
-
-        Ngoai le:
-            Khong co.
-        """
+        """Tao 4 cot dan xuat theo cau_hinh.yaml va chot dung 10 cot dau ra."""
         ket_qua = df.copy()
         muc_ls = self._cau_hinh.get("lam_sach", {})
 
@@ -616,18 +448,7 @@ class BoLamSach(BoXuLyDuLieu):
         return ket_qua
 
     def thuc_hien(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Chay tron ven quy trinh lam sach du lieu ve dung 10 cot chuan.
-
-        Tham so:
-            df: bang du lieu tho can lam sach (khong bi sua truc tiep).
-
-        Tra ve:
-            Bang DataFrame sach gom dung 10 cot theo dung thu tu va kieu du lieu.
-
-        Ngoai le:
-            ThieuCotError: khi bang thieu cot bat buoc.
-            LoiLamSachError: khi co cot bat buoc toan NaN.
-        """
+        """Chay tron ven quy trinh lam sach du lieu ve dung 10 cot chuan."""
         nhat_ky.info("Bat dau lam sach: so_dong_vao=%d", len(df))
         ket_qua = self._chuan_hoa_ten_cot(df)
         ket_qua = self._ep_kieu_va_thoi_gian(ket_qua)
@@ -637,65 +458,11 @@ class BoLamSach(BoXuLyDuLieu):
         return ket_qua
 
 
-def ghep_nguon(
-    df_pm25: pd.DataFrame,
-    df_tram: pd.DataFrame,
-    df_thoi_tiet: pd.DataFrame,
-    cau_hinh: CauHinhDuAn | dict[str, Any] | None = None,
-) -> pd.DataFrame:
-    """Ham vo mong ghep 3 bang nguon (PM2.5, tram, thoi tiet) thanh mot DataFrame.
-
-    Tham so:
-        df_pm25: bang du lieu PM2.5 theo gio tu OpenAQ.
-        df_tram: bang danh sach tram tu danh_sach_tram.csv.
-        df_thoi_tiet: bang du lieu thoi tiet tu Open-Meteo.
-        cau_hinh: cau hinh du an tuy chon (mac dinh doc tu cau_hinh.yaml).
-
-    Tra ve:
-        Bang DataFrame tho da ghep du 3 nguon.
-
-    Ngoai le:
-        ThieuCotError: khi thieu cot bat buoc o mot trong 3 bang.
-        LoiLamSachError: khi khoa ghep khong hop le hoac bi trung.
-    """
-    bo_ghep = BoGhepNguon(cau_hinh=cau_hinh)
-    return bo_ghep.thuc_hien(df_pm25, df_tram, df_thoi_tiet)
-
-
-def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
-    """Ham cong khai vo mong lam sach du lieu ve dung 10 cot chuan.
-
-    Tham so:
-        df: bang du lieu dau vao (khong bi sua truc tiep).
-
-    Tra ve:
-        Bang DataFrame sach gom dung 10 cot theo thu tu quy uoc.
-
-    Ngoai le:
-        ThieuCotError: khi bang dau vao thieu cot bat buoc.
-        LoiLamSachError: khi bang co cot bat buoc toan NaN.
-    """
-    bo_lam_sach = BoLamSach()
-    return bo_lam_sach.thuc_hien(df)
-
-
 class BoThongKeLamSach(BoXuLyDuLieu):
-    """Tinh thong ke 4 nhom khuyet tat du lieu giua bang truoc va sau lam sach."""
+    """Tinh thong ke 4 nhom khuyet tat giua bang truoc va sau lam sach."""
 
-    def _dem_kieu_sai_va_chuan_hoa_cot(
-        self, df: pd.DataFrame
-    ) -> tuple[pd.DataFrame, int]:
-        """Chuan hoa 6 cot nen va dem so o bi sai kieu khi ep kieu.
-
-        Tham so:
-            df: bang du lieu can kiem tra (truoc hoac sau lam sach).
-
-        Tra ve:
-            Cap (bang da ep kieu, so o sai kieu kieu int).
-
-        Ngoai le:
-            ThieuCotError: khi bang thieu cot bat buoc.
-        """
+    def _dem_kieu_sai_va_chuan_hoa_cot(self, df: pd.DataFrame) -> tuple:
+        """Chuan hoa 6 cot nen va dem so o bi sai kieu khi ep kieu."""
         bo_ls = BoLamSach(cau_hinh=self._cau_hinh)
         bang = bo_ls._chuan_hoa_ten_cot(df)
         so_kieu_sai = 0
@@ -714,17 +481,7 @@ class BoThongKeLamSach(BoXuLyDuLieu):
         return bang, int(so_kieu_sai)
 
     def _dem_gia_tri_thieu(self, bang_ep_kieu: pd.DataFrame) -> int:
-        """Dem tong so o thieu (bao gom NaN, ma loi PM2.5 va gia tri am).
-
-        Tham so:
-            bang_ep_kieu: bang 6 cot nen da ep kieu so va thoi gian.
-
-        Tra ve:
-            Tong so o thieu/loi kieu int.
-
-        Ngoai le:
-            Khong co.
-        """
+        """Dem tong so o thieu (gom NaN, ma loi PM2.5 va gia tri am)."""
         ma_loi = [
             float(x)
             for x in self._cau_hinh.get("lam_sach", {}).get("ma_loi_pm25", [985.0])
@@ -739,17 +496,7 @@ class BoThongKeLamSach(BoXuLyDuLieu):
         return int(so_o_nan + so_o_loi + so_o_am)
 
     def _dem_ban_ghi_trung(self, bang_ep_kieu: pd.DataFrame) -> int:
-        """Dem so dong du trung khoa (cam_bien_id, thoi_diem) tren cac dong hop le.
-
-        Tham so:
-            bang_ep_kieu: bang 6 cot nen da ep kieu so va thoi gian.
-
-        Tra ve:
-            So dong trung khoa bi loai bo kieu int.
-
-        Ngoai le:
-            Khong co.
-        """
+        """Dem so dong du trung khoa (cam_bien_id, thoi_diem) tren dong hop le."""
         ma_loi = [
             float(x)
             for x in self._cau_hinh.get("lam_sach", {}).get("ma_loi_pm25", [985.0])
@@ -769,17 +516,7 @@ class BoThongKeLamSach(BoXuLyDuLieu):
         return int(hop_le.duplicated(subset=["cam_bien_id", "thoi_diem"]).sum())
 
     def _dem_danh_muc_chuan_hoa(self, df_goc: pd.DataFrame) -> int:
-        """Dem so o danh muc thanh pho/tram da duoc chuan hoa sang nhan chuan.
-
-        Tham so:
-            df_goc: bang du lieu truoc lam sach.
-
-        Tra ve:
-            So o chuoi goc khac nhan chuan nhung anh xa duoc theo cau_hinh.yaml.
-
-        Ngoai le:
-            Khong co.
-        """
+        """Dem so o ten thanh pho/tram da duoc chuan hoa sang nhan chuan."""
         cot_nguon = "ten_tram" if "ten_tram" in df_goc.columns else "thanh_pho"
         if cot_nguon not in df_goc.columns:
             return 0
@@ -793,29 +530,12 @@ class BoThongKeLamSach(BoXuLyDuLieu):
         da_doi = goc_str.notna() & chuan.notna() & (goc_str != chuan)
         return int(da_doi.sum())
 
-    def thuc_hien(
-        self, truoc: pd.DataFrame, sau: pd.DataFrame
-    ) -> dict[str, int]:
-        """Tinh 4 chi so thong ke lam sach giua bang truoc va bang sau.
-
-        Tham so:
-            truoc: bang du lieu tho truoc khi lam sach.
-            sau: bang du lieu sach sau khi chay lam_sach.
-
-        Tra ve:
-            Tu dien gom dung 4 khoa:
-            - "gia_tri_thieu" (int): so o thieu + ma loi PM2.5 + gia tri am duoc xu ly.
-            - "ban_ghi_trung" (int): so dong du trung khoa (cam_bien_id, thoi_diem).
-            - "kieu_sai" (int): so o sai kieu bi coerce thanh NaN/NaT khi ep kieu.
-            - "danh_muc_chuan_hoa" (int): so o ten thanh pho/tram duoc chuan hoa.
-
-        Ngoai le:
-            ThieuCotError: khi bang truoc hoac sau thieu cot bat buoc.
-        """
+    def thuc_hien(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> dict:
+        """Tinh 4 chi so thong ke lam sach giua bang truoc va bang sau."""
         bang_truoc, kieu_sai_truoc = self._dem_kieu_sai_va_chuan_hoa_cot(truoc)
         bang_sau, kieu_sai_sau = self._dem_kieu_sai_va_chuan_hoa_cot(sau)
 
-        # Chi tinh cac o thieu goc (khong tinh trung lap voi o sai kieu)
+        # Chi tinh cac o thieu goc, khong dem trung voi o sai kieu
         thieu_truoc = max(0, self._dem_gia_tri_thieu(bang_truoc) - kieu_sai_truoc)
         thieu_sau = max(0, self._dem_gia_tri_thieu(bang_sau) - kieu_sai_sau)
 
@@ -835,21 +555,24 @@ class BoThongKeLamSach(BoXuLyDuLieu):
         return ket_qua
 
 
-def thong_ke_lam_sach(
-    truoc: pd.DataFrame, sau: pd.DataFrame
-) -> dict[str, int]:
-    """Ham cong khai vo mong thong ke 4 nhom khuyet tat da xu ly khi lam sach.
+def ghep_nguon(
+    df_pm25: pd.DataFrame,
+    df_tram: pd.DataFrame,
+    df_thoi_tiet: pd.DataFrame,
+    cau_hinh=None,
+) -> pd.DataFrame:
+    """Ghep 3 bang nguon (PM2.5, tram, thoi tiet) thanh mot DataFrame."""
+    bo_ghep = BoGhepNguon(cau_hinh=cau_hinh)
+    return bo_ghep.thuc_hien(df_pm25, df_tram, df_thoi_tiet)
 
-    Tham so:
-        truoc: bang du lieu tho truoc khi goi lam_sach.
-        sau: bang du lieu sach tra ve tu lam_sach.
 
-    Tra ve:
-        Tu dien gom dung 4 khoa: 'gia_tri_thieu', 'ban_ghi_trung',
-        'kieu_sai', 'danh_muc_chuan_hoa' voi gia tri la int cua Python.
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Lam sach bang du lieu dau vao ve dung 10 cot chuan."""
+    bo_lam_sach = BoLamSach()
+    return bo_lam_sach.thuc_hien(df)
 
-    Ngoai le:
-        ThieuCotError: khi bang truoc hoac sau thieu cot bat buoc.
-    """
+
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict:
+    """Thong ke 4 nhom khuyet tat da xu ly giua bang truoc va sau lam sach."""
     bo_thong_ke = BoThongKeLamSach()
     return bo_thong_ke.thuc_hien(truoc, sau)
